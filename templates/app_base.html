@@ -4,7 +4,7 @@
   <aside class="sidebar">
     <div class="brand">JejeDesk</div>
     <a href="{% url 'dashboard' %}" class="nav {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
-    <span class="nav soon">New Sale</span>
+   <a href="{% url 'sale_new' %}" class="nav {% if '/sales' in request.path %}active{% endif %}">New Sale</a>
     <a href="{% url 'product_list' %}" class="nav {% if '/products' in request.path %}active{% endif %}">Products</a>
     <a href="{% url 'customer_list' %}" class="nav {% if '/customers' in request.path %}active{% endif %}">Customers</a>
     <span class="nav soon">Expenses</span>

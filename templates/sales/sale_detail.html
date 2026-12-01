@@ -1,0 +1,47 @@
+﻿{% extends "app_base.html" %}
+{% block content %}
+<h1>{{ sale.invoice_code }}</h1>
+<p>
+  {{ sale.created_at|date:"j M Y, g:i A" }}
+  &middot; {% if sale.customer %}{{ sale.customer.name }}{% else %}Walk-in{% endif %}
+  &middot; Status: <strong>{{ sale.status }}</strong>
+</p>
+
+<table style="width:100%;border-collapse:collapse">
+  <tr><th align="left">Item</th><th align="right">Qty</th><th align="right">Price</th><th align="right">Line total</th></tr>
+  {% for item in items %}
+  <tr>
+    <td>{{ item.product.name }}</td>
+    <td align="right">{{ item.quantity }}</td>
+    <td align="right">&#8358;{{ item.unit_price|floatformat:"2g" }}</td>
+    <td align="right">&#8358;{{ item.line_total|floatformat:"2g" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+<p>Total: <strong>&#8358;{{ sale.total|floatformat:"2g" }}</strong><br>
+Paid: &#8358;{{ sale.amount_paid|floatformat:"2g" }}<br>
+Balance: <strong>&#8358;{{ sale.balance|floatformat:"2g" }}</strong></p>
+
+<h2>Payments</h2>
+{% for pay in payments %}
+  <p>&#8358;{{ pay.amount|floatformat:"2g" }} by {{ pay.get_method_display }} &middot; {{ pay.created_at|date:"j M Y, g:i A" }}</p>
+{% empty %}
+  <p>No payments yet.</p>
+{% endfor %}
+
+{% if sale.balance > 0 %}
+  <h3>Record a payment</h3>
+  {% if error %}<p style="color:#b00020;font-weight:600">{{ error }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input name="amount" inputmode="decimal" placeholder="Amount" style="padding:8px">
+    <select name="method" style="padding:8px">
+      {% for value, label in methods %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+    </select>
+    <button type="submit">Save payment</button>
+  </form>
+{% endif %}
+
+<p><a href="{% url 'sale_new' %}">New sale</a></p>
+{% endblock %}

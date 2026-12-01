@@ -1,0 +1,166 @@
+﻿{% extends "app_base.html" %}
+{% block content %}
+<h1>New sale</h1>
+{% if error %}<p style="color:#b00020;font-weight:600">{{ error }}</p>{% endif %}
+
+<form method="post" id="sale-form">
+  {% csrf_token %}
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="cart" id="cart-field">
+
+  <div style="display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <section>
+      <h2>Products</h2>
+      <input type="search" id="search" placeholder="Search name or SKU" autocomplete="off" style="width:100%;padding:8px">
+      <div id="results" style="margin-top:8px"></div>
+    </section>
+
+    <section>
+      <h2>Cart</h2>
+      <div id="cart"></div>
+      <p><strong>Total: <span id="total">&#8358;0.00</span></strong></p>
+
+      <p>
+        <label>Customer<br>
+          <select name="customer" id="customer" style="width:100%;padding:8px">
+            <option value="">No customer (walk-in)</option>
+            {% for c in customers %}
+              <option value="{{ c.id }}" {% if posted.customer == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}{% if c.phone %} ({{ c.phone }}){% endif %}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </p>
+      <p>
+        <label>Amount paid now (&#8358;)<br>
+          <input name="amount_paid" id="paid" inputmode="decimal" value="{{ posted.amount_paid }}" style="width:100%;padding:8px">
+        </label>
+        <small id="owing"></small>
+      </p>
+      <p>
+        <label>Payment method<br>
+          <select name="method" style="width:100%;padding:8px">
+            {% for value, label in methods %}
+              <option value="{{ value }}" {% if posted.method == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </p>
+      <button type="submit" id="submit" style="padding:10px 18px">Record sale</button>
+      <p id="cart-error" style="color:#b00020"></p>
+    </section>
+  </div>
+</form>
+
+{{ products|json_script:"products-data" }}
+{{ cart_initial|json_script:"cart-initial" }}
+
+<script>
+(function () {
+  var products = JSON.parse(document.getElementById("products-data").textContent);
+  var byId = {};
+  products.forEach(function (p) { byId[p.id] = p; });
+
+  var cart = {};
+  JSON.parse(document.getElementById("cart-initial").textContent).forEach(function (row) {
+    if (byId[row.id]) { cart[row.id] = Math.min(row.qty, byId[row.id].stock); }
+  });
+
+  var search = document.getElementById("search");
+  var results = document.getElementById("results");
+  var cartBox = document.getElementById("cart");
+  var totalEl = document.getElementById("total");
+  var paid = document.getElementById("paid");
+  var owing = document.getElementById("owing");
+  var paidTouched = paid.value !== "";
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function naira(n) {
+    return "\u20a6" + n.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function cartTotal() {
+    var t = 0;
+    Object.keys(cart).forEach(function (id) { t += Number(byId[id].price) * cart[id]; });
+    return t;
+  }
+
+  function renderResults() {
+    var q = search.value.trim().toLowerCase();
+    var rows = products.filter(function (p) {
+      return !q || p.name.toLowerCase().indexOf(q) !== -1 || p.sku.toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 30);
+    results.innerHTML = rows.map(function (p) {
+      var out = p.stock < 1;
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #ddd">' +
+        '<div><strong>' + esc(p.name) + '</strong><br><small>' + naira(Number(p.price)) + ' &middot; ' +
+        (out ? 'out of stock' : p.stock + ' in stock') + '</small></div>' +
+        '<button type="button" data-add="' + p.id + '"' + (out ? ' disabled' : '') + '>Add</button></div>';
+    }).join("") || "<p>No products found.</p>";
+  }
+
+  function renderCart() {
+    var ids = Object.keys(cart);
+    cartBox.innerHTML = ids.length ? ids.map(function (id) {
+      var p = byId[id];
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #ddd">' +
+        '<div>' + esc(p.name) + '<br><small>' + naira(Number(p.price) * cart[id]) + '</small></div>' +
+        '<div><button type="button" data-dec="' + id + '">&minus;</button> ' + cart[id] +
+        ' <button type="button" data-inc="' + id + '">+</button> ' +
+        '<button type="button" data-del="' + id + '">&times;</button></div></div>';
+    }).join("") : "<p>The cart is empty.</p>";
+    var t = cartTotal();
+    totalEl.textContent = naira(t);
+    if (!paidTouched) { paid.value = t.toFixed(2); }
+    updateOwing();
+  }
+
+  function updateOwing() {
+    var due = cartTotal() - Number(paid.value || 0);
+    owing.textContent = due > 0.004 ? "Left on credit: " + naira(due) + " (choose a customer)" : "";
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var id;
+    if (t.dataset.add) {
+      id = t.dataset.add;
+      cart[id] = Math.min((cart[id] || 0) + 1, byId[id].stock);
+    } else if (t.dataset.inc) {
+      id = t.dataset.inc;
+      cart[id] = Math.min(cart[id] + 1, byId[id].stock);
+    } else if (t.dataset.dec) {
+      id = t.dataset.dec;
+      cart[id] -= 1;
+      if (cart[id] < 1) { delete cart[id]; }
+    } else if (t.dataset.del) {
+      delete cart[t.dataset.del];
+    } else {
+      return;
+    }
+    renderCart();
+  });
+
+  search.addEventListener("input", renderResults);
+  paid.addEventListener("input", function () { paidTouched = true; updateOwing(); });
+
+  document.getElementById("sale-form").addEventListener("submit", function (e) {
+    var ids = Object.keys(cart);
+    if (!ids.length) {
+      e.preventDefault();
+      document.getElementById("cart-error").textContent = "Add at least one product.";
+      return;
+    }
+    document.getElementById("cart-field").value = JSON.stringify(
+      ids.map(function (id) { return { id: Number(id), qty: cart[id] }; })
+    );
+    document.getElementById("submit").disabled = true;
+  });
+
+  renderResults();
+  renderCart();
+})();
+</script>
+{% endblock %}
