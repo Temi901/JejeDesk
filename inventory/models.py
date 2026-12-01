@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.db.models.functions import Lower
 
 
 class Category(models.Model):
@@ -14,7 +15,7 @@ class Category(models.Model):
         ordering = ["name"]
         constraints = [
             models.UniqueConstraint(
-                fields=["business", "name"], name="unique_category_per_business"
+                Lower("name"), "business", name="unique_category_name_per_business_ci"
             )
         ]
 
