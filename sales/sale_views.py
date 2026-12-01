@@ -3,6 +3,8 @@ import uuid
 from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 
 from inventory.models import Product
@@ -147,4 +149,45 @@ def sale_detail(request, pk):
             "methods": Payment.Method.choices,
             "error": error,
         },
+    )
+
+
+@login_required
+def sale_list(request):
+    business = request.user.business
+    base = Sale.objects.filter(business=business)
+
+    # Outstanding money across the whole business, whatever the filters say.
+    owed = base.filter(amount_paid__lt=F("total")).aggregate(
+        t=Sum(F("total") - F("amount_paid"))
+    )["t"] or 0
+
+    sales = base.select_related("customer")
+    status = request.GET.get("status", "")
+    if status == "paid":
+        sales = sales.filter(amount_paid__gte=F("total"))
+    elif status == "partial":
+        sales = sales.filter(amount_paid__gt=0, amount_paid__lt=F("total"))
+    elif status == "unpaid":
+        sales = sales.filter(amount_paid=0, total__gt=0)
+    elif status == "owing":
+        sales = sales.filter(amount_paid__lt=F("total"))
+    else:
+        status = ""
+
+    q = request.GET.get("q", "").strip()
+    if q:
+        match = Q(customer__name__icontains=q)
+        digits = q.upper().replace("INV-", "").lstrip("0")
+        if digits.isdigit():
+            match |= Q(number=int(digits))
+        sales = sales.filter(match)
+
+    page = Paginator(sales, 25).get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
+    return render(
+        request,
+        "sales/sale_list.html",
+        {"page": page, "q": q, "status": status, "owed": owed, "qs": params.urlencode()},
     )

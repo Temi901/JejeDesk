@@ -1,0 +1,45 @@
+﻿{% extends "app_base.html" %}
+{% block content %}
+<h1>Sales</h1>
+<p>Owed to you across all sales: <strong>&#8358;{{ owed|floatformat:"2g" }}</strong></p>
+
+<form method="get" style="margin-bottom:16px">
+  <input type="search" name="q" value="{{ q }}" placeholder="Invoice number or customer" style="padding:8px">
+  <select name="status" style="padding:8px">
+    <option value="" {% if not status %}selected{% endif %}>All</option>
+    <option value="owing" {% if status == "owing" %}selected{% endif %}>Owing (unpaid or partly paid)</option>
+    <option value="unpaid" {% if status == "unpaid" %}selected{% endif %}>Unpaid</option>
+    <option value="partial" {% if status == "partial" %}selected{% endif %}>Partly paid</option>
+    <option value="paid" {% if status == "paid" %}selected{% endif %}>Paid</option>
+  </select>
+  <button type="submit">Filter</button>
+  <a href="{% url 'sale_new' %}">New sale</a>
+</form>
+
+<table style="width:100%;border-collapse:collapse">
+  <tr>
+    <th align="left">Invoice</th><th align="left">Date</th><th align="left">Customer</th>
+    <th align="right">Total</th><th align="right">Balance</th><th align="left">Status</th>
+  </tr>
+  {% for sale in page %}
+  <tr>
+    <td><a href="{% url 'sale_detail' sale.id %}">{{ sale.invoice_code }}</a></td>
+    <td>{{ sale.created_at|date:"j M Y" }}</td>
+    <td>{% if sale.customer %}{{ sale.customer.name }}{% else %}Walk-in{% endif %}</td>
+    <td align="right">&#8358;{{ sale.total|floatformat:"2g" }}</td>
+    <td align="right">&#8358;{{ sale.balance|floatformat:"2g" }}</td>
+    <td>{{ sale.status }}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6">No sales found.</td></tr>
+  {% endfor %}
+</table>
+
+{% if page.has_other_pages %}
+<p>
+  {% if page.has_previous %}<a href="?{% if qs %}{{ qs }}&{% endif %}page={{ page.previous_page_number }}">&laquo; Newer</a>{% endif %}
+  Page {{ page.number }} of {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?{% if qs %}{{ qs }}&{% endif %}page={{ page.next_page_number }}">Older &raquo;</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}
