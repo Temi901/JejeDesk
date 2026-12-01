@@ -51,3 +51,7 @@ td{padding:12px 8px;border-bottom:1px solid #EEF1EE}
 .badge.lo{background:#FFF1D6;color:#7A4A00}
 .pos{color:#0B5A41;font-weight:500}
 .neg{color:#B3261E;font-weight:500}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.btn-light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn-danger{background:#fff;color:var(--red);border:1px solid var(--red)}
+.btn-light:hover,.btn-danger:hover{background:var(--bg)}

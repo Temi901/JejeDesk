@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-head">
   <div><h1>Products</h1><p class="muted">Every stock change is recorded</p></div>
-  {% if user.role == "owner" %}<a class="btn btn-inline" href="{% url 'product_create' %}">+ Add product</a>{% endif %}
+  <div class="actions"><a class="link" href="{% url 'category_list' %}">Categories</a>{% if user.role == "owner" %}<a class="btn btn-inline" href="{% url 'product_create' %}">+ Add product</a>{% endif %}</div>
 </div>
 <form method="get" class="search">
   <label class="sr" for="q">Search products</label>
@@ -28,4 +28,5 @@
   </div>
 </div>
 {% endblock %}
+
 

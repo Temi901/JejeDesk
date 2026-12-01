@@ -3,6 +3,15 @@
 {% block content %}
 <h1>{{ product.name }}</h1>
 <p class="muted"><a class="link" href="{% url 'product_list' %}">Back to products</a></p>
+{% if is_owner %}
+<div class="actions">
+  <a class="btn btn-inline btn-light" href="{% url 'product_edit' product.id %}">Edit</a>
+  <form method="post" action="{% url 'product_deactivate' product.id %}" onsubmit="return confirm('Deactivate this product? It leaves the product list, but its history stays.')">
+    {% csrf_token %}
+    <button class="btn btn-inline btn-danger" type="submit">Deactivate</button>
+  </form>
+</div>
+{% endif %}
 <div class="cards">
   <div class="card"><div class="label">In stock</div><div class="value">{{ product.stock_quantity }}</div></div>
   <div class="card"><div class="label">Selling price</div><div class="value">&#8358;{{ product.selling_price|floatformat:"2g" }}</div></div>
@@ -38,3 +47,4 @@
   </div>
 </div>
 {% endblock %}
+

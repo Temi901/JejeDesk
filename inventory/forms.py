@@ -43,3 +43,26 @@ class StockAdjustForm(forms.Form):
     )
     quantity = forms.IntegerField(min_value=1, label="Quantity")
     note = forms.CharField(max_length=255, required=False, label="Note (optional)")
+
+
+class ProductEditForm(ProductForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        del self.fields["opening_stock"]
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ["name"]
+        labels = {"name": "Category name"}
+
+    def __init__(self, *args, business, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.business = business
+
+    def clean_name(self):
+        name = self.cleaned_data["name"].strip()
+        if Category.objects.filter(business=self.business, name__iexact=name).exists():
+            raise forms.ValidationError("You already have a category with this name.")
+        return name
