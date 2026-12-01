@@ -1,0 +1,24 @@
+﻿{% extends "app_base.html" %}
+{% block title %}Customers · JejeDesk{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Customers</h1><p class="muted">People you sell to</p></div>
+  <a class="btn btn-inline" href="{% url 'customer_create' %}">+ Add customer</a>
+</div>
+<form method="get" class="search">
+  <label class="sr" for="q">Search customers</label>
+  <input id="q" name="q" value="{{ q }}" placeholder="Search by name or phone">
+</form>
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <tr><th>Name</th><th>Phone</th></tr>
+      {% for c in customers %}
+      <tr><td>{{ c.name }}</td><td>{{ c.phone|default:"-" }}</td></tr>
+      {% empty %}
+      <tr><td colspan="2" class="muted">No customers yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -6,7 +6,7 @@
     <a href="{% url 'dashboard' %}" class="nav {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
     <span class="nav soon">New Sale</span>
     <a href="{% url 'product_list' %}" class="nav {% if '/products' in request.path %}active{% endif %}">Products</a>
-    <span class="nav soon">Customers</span>
+    <a href="{% url 'customer_list' %}" class="nav {% if '/customers' in request.path %}active{% endif %}">Customers</a>
     <span class="nav soon">Expenses</span>
     <span class="nav soon">Reports</span>
     <span class="nav soon">Staff</span>
@@ -21,4 +21,5 @@
   <main class="main">{% block content %}{% endblock %}</main>
 </div>
 {% endblock %}
+
 
