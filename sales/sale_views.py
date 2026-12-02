@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import F, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 
 from inventory.models import Product
@@ -190,4 +190,36 @@ def sale_list(request):
         request,
         "sales/sale_list.html",
         {"page": page, "q": q, "status": status, "owed": owed, "qs": params.urlencode()},
+    )
+
+
+@login_required
+def debts(request):
+    business = request.user.business
+    owing = Q(sales__amount_paid__lt=F("sales__total"))
+    customers = (
+        Customer.objects.filter(business=business)
+        .annotate(
+            owed=Sum(F("sales__total") - F("sales__amount_paid"), filter=owing),
+            open_sales=Count("sales", filter=owing),
+        )
+        .filter(owed__gt=0)
+        .order_by("-owed")
+    )
+    total = sum(c.owed for c in customers)
+    return render(request, "sales/debts.html", {"customers": customers, "total": total})
+
+
+@login_required
+def customer_account(request, pk):
+    business = request.user.business
+    customer = get_object_or_404(Customer, pk=pk, business=business)
+    sales = customer.sales.all()
+    owed = sales.filter(amount_paid__lt=F("total")).aggregate(
+        t=Sum(F("total") - F("amount_paid"))
+    )["t"] or 0
+    return render(
+        request,
+        "sales/customer_account.html",
+        {"customer": customer, "sales": sales, "owed": owed},
     )

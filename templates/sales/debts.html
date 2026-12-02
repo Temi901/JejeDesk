@@ -1,0 +1,24 @@
+﻿{% extends "app_base.html" %}
+{% block content %}
+<h1>Who owes you</h1>
+<p>Total owed: <strong>&#8358;{{ total|floatformat:"2g" }}</strong></p>
+
+<table style="width:100%;border-collapse:collapse">
+  <tr>
+    <th align="left">Customer</th><th align="left">Phone</th>
+    <th align="right">Open invoices</th><th align="right">Owes</th>
+  </tr>
+  {% for c in customers %}
+  <tr>
+    <td><a href="{% url 'customer_account' c.id %}">{{ c.name }}</a></td>
+    <td>{{ c.phone|default:"-" }}</td>
+    <td align="right">{{ c.open_sales }}</td>
+    <td align="right">&#8358;{{ c.owed|floatformat:"2g" }}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="4">Nobody owes you anything right now.</td></tr>
+  {% endfor %}
+</table>
+
+<p><a href="{% url 'sale_list' %}">All sales</a></p>
+{% endblock %}

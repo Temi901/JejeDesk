@@ -14,6 +14,7 @@
   </select>
   <button type="submit">Filter</button>
   <a href="{% url 'sale_new' %}">New sale</a>
+    <a href="{% url 'debts' %}">Who owes you</a>
 </form>
 
 <table style="width:100%;border-collapse:collapse">
@@ -25,7 +26,7 @@
   <tr>
     <td><a href="{% url 'sale_detail' sale.id %}">{{ sale.invoice_code }}</a></td>
     <td>{{ sale.created_at|date:"j M Y" }}</td>
-    <td>{% if sale.customer %}{{ sale.customer.name }}{% else %}Walk-in{% endif %}</td>
+        <td>{% if sale.customer %}<a href="{% url 'customer_account' sale.customer.id %}">{{ sale.customer.name }}</a>{% else %}Walk-in{% endif %}</td>
     <td align="right">&#8358;{{ sale.total|floatformat:"2g" }}</td>
     <td align="right">&#8358;{{ sale.balance|floatformat:"2g" }}</td>
     <td>{{ sale.status }}</td>

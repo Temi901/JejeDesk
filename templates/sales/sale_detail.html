@@ -3,7 +3,7 @@
 <h1>{{ sale.invoice_code }}</h1>
 <p>
   {{ sale.created_at|date:"j M Y, g:i A" }}
-  &middot; {% if sale.customer %}{{ sale.customer.name }}{% else %}Walk-in{% endif %}
+  &middot; {% if sale.customer %}<a href="{% url 'customer_account' sale.customer.id %}">{{ sale.customer.name }}</a>{% else %}Walk-in{% endif %}
   &middot; Status: <strong>{{ sale.status }}</strong>
 </p>
 
