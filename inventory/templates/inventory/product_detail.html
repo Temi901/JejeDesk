@@ -37,7 +37,7 @@
         <td>{{ m.created_at|date:"j M Y, g:i a" }}</td>
         <td class="{% if m.change > 0 %}pos{% else %}neg{% endif %}">{{ m.change|stringformat:"+d" }}</td>
         <td>{{ m.get_reason_display }}</td>
-        <td>{{ m.created_by.first_name|default:m.created_by.email|default:"-" }}</td>
+        <td>{% if m.created_by %}{{ m.created_by.first_name|default:m.created_by.email }}{% else %}-{% endif %}</td>
         <td>{{ m.note|default:"-" }}</td>
       </tr>
       {% empty %}
