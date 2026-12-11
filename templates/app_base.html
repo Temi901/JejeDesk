@@ -8,7 +8,7 @@
     <a href="{% url 'sale_list' %}" class="nav {% if request.resolver_match.url_name == 'sale_list' or request.resolver_match.url_name == 'sale_detail' %}active{% endif %}">Sales</a>
     <a href="{% url 'product_list' %}" class="nav {% if '/products' in request.path %}active{% endif %}">Products</a>
     <a href="{% url 'customer_list' %}" class="nav {% if '/customers' in request.path %}active{% endif %}">Customers</a>
-    <span class="nav soon">Expenses</span>
+    <a href="{% url 'expense_list' %}" class="nav {% if '/expenses' in request.path %}active{% endif %}">Expenses</a>
     <span class="nav soon">Reports</span>
     <span class="nav soon">Staff</span>
     <div class="who">
@@ -22,5 +22,6 @@
   <main class="main">{% block content %}{% endblock %}</main>
 </div>
 {% endblock %}
+
 
 

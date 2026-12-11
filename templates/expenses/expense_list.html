@@ -1,0 +1,47 @@
+﻿{% extends "app_base.html" %}
+{% block content %}
+<h1>Expenses</h1>
+
+<h2>Record an expense</h2>
+<form method="post" style="margin-bottom:24px">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save expense</button>
+</form>
+
+<h2>History</h2>
+<form method="get" style="margin-bottom:16px">
+  From <input type="date" name="from" value="{{ start }}" style="padding:6px">
+  To <input type="date" name="to" value="{{ end }}" style="padding:6px">
+  <button type="submit">Filter</button>
+  <a href="{% url 'expense_list' %}">Clear</a>
+</form>
+<p>Total{% if start or end %} for this period{% endif %}: <strong>&#8358;{{ total|floatformat:"2g" }}</strong></p>
+
+<table style="width:100%;border-collapse:collapse">
+  <tr>
+    <th align="left">Date</th><th align="left">Category</th><th align="left">Note</th>
+    <th align="right">Amount</th><th align="left">By</th>{% if is_owner %}<th></th>{% endif %}
+  </tr>
+  {% for e in page %}
+  <tr>
+    <td>{{ e.date|date:"j M Y" }}</td>
+    <td>{{ e.get_category_display }}</td>
+    <td>{{ e.note|default:"-" }}</td>
+    <td align="right">&#8358;{{ e.amount|floatformat:"2g" }}</td>
+    <td>{% if e.created_by %}{{ e.created_by.first_name|default:e.created_by.email }}{% else %}-{% endif %}</td>
+    {% if is_owner %}<td><a href="{% url 'expense_edit' e.id %}">Edit</a></td>{% endif %}
+  </tr>
+  {% empty %}
+  <tr><td colspan="6">No expenses found.</td></tr>
+  {% endfor %}
+</table>
+
+{% if page.has_other_pages %}
+<p>
+  {% if page.has_previous %}<a href="?{% if qs %}{{ qs }}&{% endif %}page={{ page.previous_page_number }}">&laquo; Newer</a>{% endif %}
+  Page {{ page.number }} of {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?{% if qs %}{{ qs }}&{% endif %}page={{ page.next_page_number }}">Older &raquo;</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}
