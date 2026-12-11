@@ -6,7 +6,7 @@
 <table style="width:100%;border-collapse:collapse">
   <tr>
     <th align="left">Name</th><th align="left">Email</th>
-    <th align="left">Role</th><th align="left">Status</th>
+    <th align="left">Role</th><th align="left">Status</th><th></th>
   </tr>
   {% for m in members %}
   <tr>
@@ -14,6 +14,16 @@
     <td>{{ m.email }}</td>
     <td>{{ m.get_role_display }}</td>
     <td>{% if m.is_active %}Active{% else %}Deactivated{% endif %}</td>
+    <td>
+      {% if m.role == "staff" %}
+      <a href="{% url 'staff_password' m.id %}">Reset password</a>
+      <form method="post" action="{% url 'staff_toggle' m.id %}" style="display:inline"
+            onsubmit="return confirm('{% if m.is_active %}Deactivate{% else %}Reactivate{% endif %} {{ m.email|escapejs }}?')">
+        {% csrf_token %}
+        <button type="submit">{% if m.is_active %}Deactivate{% else %}Reactivate{% endif %}</button>
+      </form>
+      {% endif %}
+    </td>
   </tr>
   {% endfor %}
 </table>
