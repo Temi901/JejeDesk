@@ -17,7 +17,7 @@ def _staff_member(request, pk):
 @owner_required
 def staff_list(request):
     members = User.objects.filter(business=request.user.business).order_by(
-        "-role", "-is_active", "first_name"
+        "role", "-is_active", "first_name"
     )
     return render(request, "staff/staff_list.html", {"members": members})
 
@@ -56,3 +56,4 @@ def staff_password(request, pk):
     return render(
         request, "staff/staff_password.html", {"form": form, "member": member}
     )
+
