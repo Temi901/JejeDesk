@@ -1,6 +1,12 @@
-from django.contrib.auth import login
+﻿from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
 from django.shortcuts import redirect, render
+from django.utils import timezone
+
+from expenses.models import Expense
+from reports.views import LINE_COST, LINE_REVENUE
+from sales.models import Sale, SaleItem
 
 from .forms import SignupForm
 
@@ -19,4 +25,26 @@ def signup(request):
 
 @login_required
 def dashboard(request):
-    return render(request, "accounts/dashboard.html")
+    ctx = {"revenue": 0, "expenses": 0, "profit": 0, "sales_count": 0}
+    business = request.user.business
+    if business is not None:
+        today = timezone.localdate()
+        sales = Sale.objects.filter(business=business, created_at__date=today)
+        items = SaleItem.objects.filter(
+            sale__business=business, sale__created_at__date=today
+        )
+        totals = items.aggregate(revenue=Sum(LINE_REVENUE), cost=Sum(LINE_COST))
+        revenue = totals["revenue"] or 0
+        cost = totals["cost"] or 0
+        expenses = (
+            Expense.objects.filter(business=business, date=today)
+            .aggregate(t=Sum("amount"))["t"]
+            or 0
+        )
+        ctx = {
+            "revenue": revenue,
+            "expenses": expenses,
+            "profit": revenue - cost - expenses,
+            "sales_count": sales.count(),
+        }
+    return render(request, "accounts/dashboard.html", ctx)

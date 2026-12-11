@@ -4,10 +4,16 @@
 <h1>Good day, {{ user.first_name|default:user.username }}</h1>
 <p class="muted">{{ user.business.name }}</p>
 <div class="cards">
-  <div class="card"><div class="label">Sales today</div><div class="value">&#8358;0</div></div>
-  <div class="card"><div class="label">Expenses today</div><div class="value">&#8358;0</div></div>
-  <div class="card"><div class="label">Profit today</div><div class="value">&#8358;0</div></div>
+  <div class="card"><div class="label">Sales today</div><div class="value">&#8358;{{ revenue|floatformat:"2g" }}</div></div>
+  <div class="card"><div class="label">Expenses today</div><div class="value">&#8358;{{ expenses|floatformat:"2g" }}</div></div>
+  {% if user.role == "owner" %}
+  <div class="card"><div class="label">Profit today</div><div class="value">&#8358;{{ profit|floatformat:"2g" }}</div></div>
+  {% endif %}
   <div class="card"><div class="label">Low-stock items</div><div class="value">0</div></div>
 </div>
-<div class="card"><p class="muted" style="margin:0">No sales yet. Once products and the sales screen are built, your real numbers will appear here.</p></div>
+{% if sales_count == 0 %}
+<div class="card"><p class="muted" style="margin:0">No sales yet today. Record one from New Sale and it will show here.</p></div>
+{% else %}
+<div class="card"><p class="muted" style="margin:0">{{ sales_count }} sale{{ sales_count|pluralize }} today.</p></div>
+{% endif %}
 {% endblock %}
