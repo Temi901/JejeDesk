@@ -9,5 +9,5 @@ urlpatterns = [
     path("", include("expenses.urls")),
     path("", include("reports.urls")),
     path("", include("accounts.staff_urls")),
-    
+    path("", include("accounts.reset_urls")),
 ]

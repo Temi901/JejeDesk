@@ -7,5 +7,7 @@
   {% include "partials/form_fields.html" %}
   <button class="btn" type="submit">Log in</button>
 </form>
+<p class="muted"><a class="link" href="{% url 'password_reset' %}">Forgot password?</a></p>
 <p class="muted">New here? <a class="link" href="{% url 'signup' %}">Create a business account</a></p>
 {% endblock %}
+
