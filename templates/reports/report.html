@@ -1,0 +1,40 @@
+﻿{% extends "app_base.html" %}
+{% block content %}
+<h1>Reports</h1>
+
+<form method="get" style="margin-bottom:16px">
+  From <input type="date" name="from" value="{{ start }}" style="padding:6px">
+  To <input type="date" name="to" value="{{ end }}" style="padding:6px">
+  <button type="submit">Show</button>
+  <a href="{% url 'report' %}">This month</a>
+</form>
+
+<h2>Profit for {{ start }} to {{ end }}</h2>
+<table style="width:100%;max-width:480px;border-collapse:collapse">
+  <tr><td>Revenue (sales made)</td><td align="right">&#8358;{{ revenue|floatformat:"2g" }}</td></tr>
+  <tr><td>Cost of goods sold</td><td align="right">&#8358;{{ cost|floatformat:"2g" }}</td></tr>
+  <tr><td><strong>Gross profit</strong></td><td align="right"><strong>&#8358;{{ gross|floatformat:"2g" }}</strong></td></tr>
+  <tr><td>Expenses</td><td align="right">&#8358;{{ expenses|floatformat:"2g" }}</td></tr>
+  <tr><td><strong>Net profit</strong></td><td align="right"><strong>&#8358;{{ net|floatformat:"2g" }}</strong></td></tr>
+</table>
+<p>Units sold: {{ units }}</p>
+
+<h2>Top products by revenue</h2>
+<table style="width:100%;border-collapse:collapse">
+  <tr>
+    <th align="left">Product</th><th style="text-align:right">Qty</th>
+    <th style="text-align:right">Revenue</th><th style="text-align:right">Profit</th>
+  </tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.name }}</td>
+    <td align="right">{{ r.qty }}</td>
+    <td align="right">&#8358;{{ r.revenue|floatformat:"2g" }}</td>
+    <td align="right">&#8358;{{ r.profit|floatformat:"2g" }}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="4">No sales in this period.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
+
