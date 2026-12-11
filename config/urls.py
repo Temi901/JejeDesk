@@ -8,4 +8,6 @@ urlpatterns = [
     path("", include("sales.urls")),
     path("", include("expenses.urls")),
     path("", include("reports.urls")),
+    path("", include("accounts.staff_urls")),
+    
 ]

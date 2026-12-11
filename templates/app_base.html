@@ -10,7 +10,7 @@
     <a href="{% url 'customer_list' %}" class="nav {% if '/customers' in request.path %}active{% endif %}">Customers</a>
     <a href="{% url 'expense_list' %}" class="nav {% if '/expenses' in request.path %}active{% endif %}">Expenses</a>
     {% if request.user.role == "owner" %}<a href="{% url 'report' %}" class="nav {% if '/reports' in request.path %}active{% endif %}">Reports</a>{% endif %}
-    <span class="nav soon">Staff</span>
+    {% if request.user.role == "owner" %}<a href="{% url 'staff_list' %}" class="nav {% if '/staff' in request.path %}active{% endif %}">Staff</a>{% endif %}
     <div class="who">
       {{ user.business.name|default:"No business" }}<br>{{ user.get_role_display }}
       <form method="post" action="{% url 'logout' %}">
@@ -22,6 +22,7 @@
   <main class="main">{% block content %}{% endblock %}</main>
 </div>
 {% endblock %}
+
 
 
 
