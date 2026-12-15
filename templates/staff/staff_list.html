@@ -1,7 +1,7 @@
 ﻿{% extends "app_base.html" %}
 {% block content %}
 <h1>Staff</h1>
-<p><a href="{% url 'staff_add' %}">+ Add a staff member</a></p>
+<p><a href="{% url 'staff_add' %}" class="btn btn-inline">Add a staff member</a></p>
 
 <table style="width:100%;border-collapse:collapse">
   <tr>
@@ -16,7 +16,7 @@
     <td>{% if m.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge lo">Deactivated</span>{% endif %}</td>
     <td>
       {% if m.role == "staff" %}
-      <a href="{% url 'staff_password' m.id %}">Reset password</a>
+      <a href="{% url 'staff_password' m.id %}" class="link">Reset password</a>
       <form method="post" action="{% url 'staff_toggle' m.id %}" style="display:inline"
             onsubmit="return confirm('{% if m.is_active %}Deactivate{% else %}Reactivate{% endif %} {{ m.email|escapejs }}?')">
         {% csrf_token %}
@@ -28,4 +28,5 @@
   {% endfor %}
 </table>
 {% endblock %}
+
 

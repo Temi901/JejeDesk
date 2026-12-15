@@ -2,11 +2,11 @@
 {% block content %}
 <h1>Reports</h1>
 
-<form method="get" style="margin-bottom:16px">
+<form method="get" class="actions" style="margin-top:16px">
   From <input type="date" name="from" value="{{ start }}" style="padding:6px">
   To <input type="date" name="to" value="{{ end }}" style="padding:6px">
   <button type="submit">Show</button>
-  <a href="{% url 'report' %}">This month</a>
+  <a href="{% url 'report' %}" class="link">This month</a>
 </form>
 
 <h2>Profit for {{ start }} to {{ end }}</h2>
@@ -37,5 +37,6 @@
   {% endfor %}
 </table>
 {% endblock %}
+
 
 
