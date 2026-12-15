@@ -75,3 +75,4 @@ td{padding:12px 8px;border-bottom:1px solid #EEF1EE}
 .notice{background:#FFF1D6;border:1px solid #E8C77A;color:#7A4A00;border-radius:12px;padding:14px 20px;margin-bottom:16px;font-size:14px}
 .main .notice button{background:#fff;color:#7A4A00;border:1px solid #E8C77A;margin-left:8px}
 @media(max-width:760px){.main table{display:block;overflow-x:auto}}
+.badge.bad{background:#FBE4E2;color:#B3261E}
