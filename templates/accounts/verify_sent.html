@@ -1,0 +1,6 @@
+﻿{% extends "app_base.html" %}
+{% block content %}
+<h1>Check your email</h1>
+<p>{% if user.email_verified %}Your email is already verified.{% else %}We sent a new verification link to <strong>{{ user.email }}</strong>.{% endif %}</p>
+<p><a href="{% url 'dashboard' %}">Back to dashboard</a></p>
+{% endblock %}

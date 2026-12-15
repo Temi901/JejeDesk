@@ -10,6 +10,7 @@ from reports.views import LINE_COST, LINE_REVENUE
 from sales.models import Sale, SaleItem
 
 from .forms import SignupForm
+from .verify import send_verification
 
 
 def signup(request):
@@ -17,6 +18,7 @@ def signup(request):
         form = SignupForm(request.POST)
         if form.is_valid():
             user = form.save()
+            send_verification(request, user)
             login(request, user)
             return redirect("dashboard")
     else:
@@ -55,3 +57,4 @@ def dashboard(request):
             "low_stock": low_stock,
         }
     return render(request, "accounts/dashboard.html", ctx)
+

@@ -1,0 +1,12 @@
+﻿{% extends "auth_base.html" %}
+{% block title %}Verify email · JejeDesk{% endblock %}
+{% block form_content %}
+{% if ok %}
+<h2>Email verified</h2>
+<p class="muted">Thank you. Your email address is confirmed.</p>
+{% else %}
+<h2>Link not valid</h2>
+<p class="muted">This link was already used or has expired. Log in and use "Resend email" on the banner.</p>
+{% endif %}
+<p><a class="btn" href="{% url 'dashboard' %}">Go to JejeDesk</a></p>
+{% endblock %}

@@ -10,4 +10,5 @@ urlpatterns = [
     path("", include("reports.urls")),
     path("", include("accounts.staff_urls")),
     path("", include("accounts.reset_urls")),
+    path("", include("accounts.verify_urls")),
 ]
