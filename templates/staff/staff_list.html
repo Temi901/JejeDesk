@@ -13,14 +13,14 @@
     <td>{{ m.first_name|default:"-" }}</td>
     <td>{{ m.email }}</td>
     <td>{{ m.get_role_display }}</td>
-    <td>{% if m.is_active %}Active{% else %}Deactivated{% endif %}</td>
+    <td>{% if m.is_active %}<span class="badge ok">Active</span>{% else %}<span class="badge lo">Deactivated</span>{% endif %}</td>
     <td>
       {% if m.role == "staff" %}
       <a href="{% url 'staff_password' m.id %}">Reset password</a>
       <form method="post" action="{% url 'staff_toggle' m.id %}" style="display:inline"
             onsubmit="return confirm('{% if m.is_active %}Deactivate{% else %}Reactivate{% endif %} {{ m.email|escapejs }}?')">
         {% csrf_token %}
-        <button type="submit">{% if m.is_active %}Deactivate{% else %}Reactivate{% endif %}</button>
+        <button type="submit" class="{% if m.is_active %}btn-danger{% else %}btn-light{% endif %}">{% if m.is_active %}Deactivate{% else %}Reactivate{% endif %}</button>
       </form>
       {% endif %}
     </td>
@@ -28,3 +28,4 @@
   {% endfor %}
 </table>
 {% endblock %}
+

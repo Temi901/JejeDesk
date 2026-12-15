@@ -55,3 +55,23 @@ td{padding:12px 8px;border-bottom:1px solid #EEF1EE}
 .btn-light{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn-danger{background:#fff;color:var(--red);border:1px solid var(--red)}
 .btn-light:hover,.btn-danger:hover{background:var(--bg)}
+
+/* Polish for pages that use plain buttons, inputs and tables */
+.main button{font:inherit;font-size:14px;font-weight:500;padding:9px 16px;border:0;border-radius:8px;background:var(--green);color:#fff;cursor:pointer}
+.main button:hover{background:#0B5A41}
+.main button.btn-light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.main button.btn-danger{background:#fff;color:var(--red);border:1px solid var(--red)}
+.main button.btn-light:hover,.main button.btn-danger:hover{background:var(--bg)}
+.main input:not([type=checkbox]):not([type=radio]),.main select,.main textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid #BFC9C3;border-radius:8px;background:#fff}
+.main input:focus,.main select:focus,.main textarea:focus{outline:2px solid var(--green);outline-offset:1px}
+.main form p{display:flex;flex-direction:column;gap:6px;margin:0 0 16px;max-width:420px}
+.main form p label{font-size:13px;color:var(--muted)}
+.main .helptext{font-size:13px;color:var(--muted)}
+.main .helptext ul{margin:4px 0 0;padding-left:18px}
+.main .errorlist{list-style:none;margin:0;padding:0;color:var(--red);font-size:13px}
+.main h2{font-size:18px;margin:28px 0 12px}
+.main table tr:hover td{background:#F2F6F3}
+.main td form{display:inline;margin-left:8px}
+.notice{background:#FFF1D6;border:1px solid #E8C77A;color:#7A4A00;border-radius:12px;padding:14px 20px;margin-bottom:16px;font-size:14px}
+.main .notice button{background:#fff;color:#7A4A00;border:1px solid #E8C77A;margin-left:8px}
+@media(max-width:760px){.main table{display:block;overflow-x:auto}}

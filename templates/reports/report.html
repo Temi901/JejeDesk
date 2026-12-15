@@ -15,7 +15,7 @@
   <tr><td>Cost of goods sold</td><td align="right">&#8358;{{ cost|floatformat:"2g" }}</td></tr>
   <tr><td><strong>Gross profit</strong></td><td align="right"><strong>&#8358;{{ gross|floatformat:"2g" }}</strong></td></tr>
   <tr><td>Expenses</td><td align="right">&#8358;{{ expenses|floatformat:"2g" }}</td></tr>
-  <tr><td><strong>Net profit</strong></td><td align="right"><strong>&#8358;{{ net|floatformat:"2g" }}</strong></td></tr>
+  <tr><td><strong>Net profit</strong></td><td align="right" class="{% if net < 0 %}neg{% else %}pos{% endif %}"><strong>&#8358;{{ net|floatformat:"2g" }}</strong></td></tr>
 </table>
 <p>Units sold: {{ units }}</p>
 
@@ -37,4 +37,5 @@
   {% endfor %}
 </table>
 {% endblock %}
+
 

@@ -19,9 +19,11 @@
       </form>
     </div>
   </aside>
-  <main class="main">{% if request.user.role == "owner" and not request.user.email_verified %}<div class="card" style="margin-bottom:16px">Please verify your email address. <form method="post" action="{% url "verify_resend" %}" style="display:inline">{% csrf_token %}<button type="submit">Resend email</button></form></div>{% endif %}{% block content %}{% endblock %}</main>
+  <main class="main">{% if request.user.role == "owner" and not request.user.email_verified %}<div class="notice">Please verify your email address. <form method="post" action="{% url "verify_resend" %}" style="display:inline">{% csrf_token %}<button type="submit">Resend email</button></form></div>{% endif %}{% block content %}{% endblock %}</main>
 </div>
 {% endblock %}
+
+
 
 
 
